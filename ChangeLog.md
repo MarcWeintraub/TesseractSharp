@@ -1,4 +1,18 @@
-﻿### Version 5.0
+﻿### 5.3.0 
+* Updated to Tesseract 5.5.2
+* Updated Nugets
+* Added support for .net 8.0
+* Changed folder structure, moved test projects to .\tests folder
+
+
+***
+*Forked_from_charliew/tesseract*
+***
+
+### Version 5.2.0 - Original fork
+* no information from original fork
+
+### Version 5.0
 * Upgraded to Tesseract 5.2 [Issue 579](https://github.com/charlesw/tesseract/issues/579)
 * Fixed Fix dynamic linking on macos [Issue #588](https://github.com/charlesw/tesseract/issues/588)
 * Fixed null reference exception when executing assembly is not available [Issue 591](https://github.com/charlesw/tesseract/issues/591)
