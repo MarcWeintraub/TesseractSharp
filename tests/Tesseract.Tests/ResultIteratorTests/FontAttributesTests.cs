@@ -1,4 +1,4 @@
-using NUnit.Framework;
+using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,20 +7,16 @@ using System.Threading.Tasks;
 
 namespace Tesseract.Tests.ResultIteratorTests
 {
-    [TestFixture]
-    public class FontAttributesTests : TesseractTestBase
+    public class FontAttributesTests : TesseractTestBase, IDisposable
     {
         private TesseractEngine Engine { get; set; }
         private Pix TestImage { get; set; }
-
-        [SetUp]
-        public void Init()
+        public FontAttributesTests()
         {
             Engine = CreateEngine(mode: EngineMode.TesseractOnly);
             TestImage = LoadTestPix("Ocr/Fonts.tif");
         }
 
-        [TearDown]
         public void Dispose()
         {
             if (TestImage != null) {
@@ -35,7 +31,7 @@ namespace Tesseract.Tests.ResultIteratorTests
         }
 
         #region Tests
-        [Test]
+        [Fact]
         public void GetWordFontAttributesWorks()
         {
             using (var page = Engine.Process(TestImage))
@@ -48,38 +44,38 @@ namespace Tesseract.Tests.ResultIteratorTests
                 // Note: GetWordFontAttributes returns null if font failed to be resolved (https://github.com/charlesw/tesseract/issues/607)
 
                 var fontAttrs = iter.GetWordFontAttributes();
-                Assert.That(fontAttrs.FontInfo.IsBold, Is.True);
-                Assert.That(iter.GetWordRecognitionLanguage(), Is.EqualTo("eng"));
+                Assert.True(fontAttrs.FontInfo.IsBold);
+                Assert.Equal("eng", iter.GetWordRecognitionLanguage());
                 //Assert.That(iter.GetWordIsFromDictionary(), Is.True);
                 iter.Next(PageIteratorLevel.TextLine, PageIteratorLevel.Word);
 
                 fontAttrs = iter.GetWordFontAttributes();
-                Assert.That(fontAttrs.FontInfo.IsItalic, Is.True);
+                Assert.True(fontAttrs.FontInfo.IsItalic);
                 iter.Next(PageIteratorLevel.TextLine, PageIteratorLevel.Word);
 
                 fontAttrs = iter.GetWordFontAttributes();
-                Assert.That(fontAttrs.FontInfo.IsFixedPitch, Is.True);
+                Assert.True(fontAttrs.FontInfo.IsFixedPitch);
                 iter.Next(PageIteratorLevel.TextLine, PageIteratorLevel.Word);
 
                 fontAttrs = iter.GetWordFontAttributes();
-                Assert.That(fontAttrs.FontInfo.IsSerif, Is.True);
+                Assert.True(fontAttrs.FontInfo.IsSerif);
                 iter.Next(PageIteratorLevel.TextLine, PageIteratorLevel.Word);
 
                 fontAttrs = iter.GetWordFontAttributes();
-                Assert.That(fontAttrs.IsSmallCaps, Is.True);
+                Assert.True(fontAttrs.IsSmallCaps);
                 iter.Next(PageIteratorLevel.TextLine, PageIteratorLevel.Word);
 
-                Assert.That(iter.GetWordIsNumeric(), Is.True);
+                Assert.True(iter.GetWordIsNumeric());
 
                 iter.Next(PageIteratorLevel.TextLine, PageIteratorLevel.Word);
                 iter.Next(PageIteratorLevel.Word, PageIteratorLevel.Symbol);
 
-                Assert.That(iter.GetSymbolIsSuperscript(), Is.True);
+                Assert.True(iter.GetSymbolIsSuperscript());
 
                 iter.Next(PageIteratorLevel.TextLine, PageIteratorLevel.Word);
                 iter.Next(PageIteratorLevel.Word, PageIteratorLevel.Symbol);
 
-                Assert.That(iter.GetSymbolIsSubscript(), Is.True);
+                Assert.True(iter.GetSymbolIsSubscript());
             }
         }
         #endregion Tests

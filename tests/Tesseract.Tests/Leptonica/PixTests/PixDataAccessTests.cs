@@ -2,23 +2,22 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using NUnit.Framework;
+using Xunit;
 
 namespace Tesseract.Tests.Leptonica.PixTests
 {
-    [TestFixture]
     public unsafe class DataAccessTests
     {
         const int Width = 59, Height = 53;
          
 
-        [Test]
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(4)]
-        [TestCase(8)]
-        [TestCase(16)]
-        [TestCase(32)]
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(4)]
+        [InlineData(8)]
+        [InlineData(16)]
+        [InlineData(32)]
         public void CanReadAndWriteData(int depth)
         {
             using (var pix = Pix.Create(Width, Height, depth)) {
@@ -51,7 +50,7 @@ namespace Tesseract.Tests.Leptonica.PixTests
                             throw new NotSupportedException();
                         }
 
-                        Assert.That(readVal, Is.EqualTo(val));
+                        Assert.Equal(val, readVal);
                     }
                 }
             }

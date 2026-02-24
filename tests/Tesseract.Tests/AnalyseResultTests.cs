@@ -1,11 +1,10 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 using System.IO;
 
 namespace Tesseract.Tests
 {
-    [TestFixture]
-    public class AnalyseResultTests : TesseractTestBase
+    public class AnalyseResultTests : TesseractTestBase, IDisposable
     {
         private string ResultsDirectory
         {
@@ -18,7 +17,13 @@ namespace Tesseract.Tests
 
         private TesseractEngine engine;
 
-        [TearDown]
+        public AnalyseResultTests()
+        {
+            if (!Directory.Exists(ResultsDirectory)) Directory.CreateDirectory(ResultsDirectory);
+
+            engine = CreateEngine("osd");
+        }
+
         public void Dispose()
         {
             if (engine != null) {
@@ -27,22 +32,14 @@ namespace Tesseract.Tests
             }
         }
 
-        [SetUp]
-        public void Init()
-        {
-            if (!Directory.Exists(ResultsDirectory)) Directory.CreateDirectory(ResultsDirectory);
-
-            engine = CreateEngine("osd");
-        }
-
         #endregion Setup\TearDown
 
         #region Tests
 
-        [Test]
-        [TestCase(null)]
-        [TestCase(90f)]
-        [TestCase(180f)]
+        [Theory]
+        [InlineData(null)]
+        [InlineData(90f)]
+        [InlineData(180f)]
         public void AnalyseLayout_RotatedImage(float? angle)
         {
             var exampleImagePath = TestFilePath("Ocr/phototest.tif");
@@ -60,22 +57,22 @@ namespace Tesseract.Tests
                                 float deskew;
 
                                 ExpectedOrientation(angle.HasValue? angle.Value : 0, out orient, out deskew);
-                                Assert.That(result.Orientation, Is.EqualTo(orient));
+                                Assert.Equal(orient, result.Orientation);
 
                                 if(angle.HasValue) {
                                     if (angle == 180f) {
                                         // This isn't correct...
-                                        Assert.That(result.WritingDirection, Is.EqualTo(WritingDirection.LeftToRight));
-                                        Assert.That(result.TextLineOrder, Is.EqualTo(TextLineOrder.TopToBottom));
-                                    } else if (angle == 90f) {
-                                        Assert.That(result.WritingDirection, Is.EqualTo(WritingDirection.LeftToRight));
-                                        Assert.That(result.TextLineOrder, Is.EqualTo(TextLineOrder.TopToBottom));
+                                        Assert.Equal(WritingDirection.LeftToRight, result.WritingDirection);
+                                        Assert.Equal(TextLineOrder.TopToBottom, result.TextLineOrder);
+                                } else if (angle == 90f) {
+                                        Assert.Equal(WritingDirection.LeftToRight, result.WritingDirection);
+                                        Assert.Equal(TextLineOrder.TopToBottom, result.TextLineOrder);
                                     } else {
                                         Assert.Fail("Angle not supported.");
                                     }
                                 } else {
-                                    Assert.That(result.WritingDirection, Is.EqualTo(WritingDirection.LeftToRight));
-                                    Assert.That(result.TextLineOrder, Is.EqualTo(TextLineOrder.TopToBottom));
+                                    Assert.Equal(WritingDirection.LeftToRight, result.WritingDirection);
+                                    Assert.Equal(TextLineOrder.TopToBottom, result.TextLineOrder);
                                 }                               
                             } while (pageLayout.Next(PageIteratorLevel.Block));
                         }
@@ -84,20 +81,19 @@ namespace Tesseract.Tests
             }
         }
 
-        [Test]
-        public void CanDetectOrientationForMode(
-            [Values(PageSegMode.Auto,
-                PageSegMode.AutoOnly,
-                PageSegMode.AutoOsd,
-                PageSegMode.CircleWord,
-                PageSegMode.OsdOnly,
-                PageSegMode.SingleBlock,
-                PageSegMode.SingleBlockVertText,
-                PageSegMode.SingleChar,
-                PageSegMode.SingleColumn,
-                PageSegMode.SingleLine,
-                PageSegMode.SingleWord)]
-            PageSegMode pageSegMode)
+        [Theory]
+        [InlineData(PageSegMode.Auto)]
+        [InlineData(PageSegMode.AutoOnly)]
+        [InlineData(PageSegMode.AutoOsd)]
+        [InlineData(PageSegMode.CircleWord)]
+        [InlineData(PageSegMode.OsdOnly)]
+        [InlineData(PageSegMode.SingleBlock)]
+        [InlineData(PageSegMode.SingleBlockVertText)]
+        [InlineData(PageSegMode.SingleChar)]
+        [InlineData(PageSegMode.SingleColumn)]
+        [InlineData(PageSegMode.SingleLine)]
+        [InlineData(PageSegMode.SingleWord)]
+        public void CanDetectOrientationForMode(PageSegMode pageSegMode)
         {
             using (var img = LoadTestImage(ExampleImagePath)) {
                 using (var rotatedPix = img.Rotate((float)Math.PI)) {
@@ -109,18 +105,18 @@ namespace Tesseract.Tests
 
                         page.DetectBestOrientationAndScript(out orientation, out confidence, out scriptName, out scriptConfidence);
 
-                        Assert.That(orientation, Is.EqualTo(180));
-                        Assert.That(scriptName, Is.EqualTo("Latin"));
+                        Assert.Equal(180, orientation);
+                        Assert.Equal("Latin", scriptName);
                     }
                 }
             }
         }
 
-        [Test]
-        [TestCase(0)]
-        [TestCase(90)]
-        [TestCase(180)]
-        [TestCase(270)]
+        [Theory]
+        [InlineData(0)]
+        [InlineData(90)]
+        [InlineData(180)]
+        [InlineData(270)]
         public void DetectOrientation_Degrees_RotatedImage(int expectedOrientation)
         {
             using (var img = LoadTestImage(ExampleImagePath)) {
@@ -134,18 +130,18 @@ namespace Tesseract.Tests
 
                         page.DetectBestOrientationAndScript(out orientation, out confidence, out scriptName, out scriptConfidence);
 
-                        Assert.That(orientation, Is.EqualTo(expectedOrientation));
-                        Assert.That(scriptName, Is.EqualTo("Latin"));
+                        Assert.Equal(expectedOrientation, orientation);
+                        Assert.Equal("Latin", scriptName);
                     }
                 }
             }
         }
 
-        [Test]
-        [TestCase(0)]
-        [TestCase(90)]
-        [TestCase(180)]
-        [TestCase(270)]
+        [Theory]
+        [InlineData(0)]
+        [InlineData(90)]
+        [InlineData(180)]
+        [InlineData(270)]
         public void DetectOrientation_Legacy_RotatedImage(int expectedOrientationDegrees)
         {
             using (var img = LoadTestImage(ExampleImagePath)) {
@@ -160,17 +156,25 @@ namespace Tesseract.Tests
                         float expectedDeskew;
                         ExpectedOrientation(expectedOrientationDegrees, out expectedOrientation, out expectedDeskew);
 
-                        Assert.That(orientation, Is.EqualTo(expectedOrientation));
+                        Assert.Equal(expectedOrientation, orientation);
                     }
                 }
             }
         }
 
 
-        [Test]
-        public void GetImage(
-            [Values(PageIteratorLevel.Block, PageIteratorLevel.Para, PageIteratorLevel.TextLine, PageIteratorLevel.Word, PageIteratorLevel.Symbol)] PageIteratorLevel level, 
-            [Values(0, 3)] int padding)
+        [Theory]
+        [InlineData(PageIteratorLevel.Block, 0)]
+        [InlineData(PageIteratorLevel.Block, 3)]
+        [InlineData(PageIteratorLevel.Para, 0)]
+        [InlineData(PageIteratorLevel.Para, 3)]
+        [InlineData(PageIteratorLevel.TextLine, 0)]
+        [InlineData(PageIteratorLevel.TextLine, 3)]
+        [InlineData(PageIteratorLevel.Word, 0)]
+        [InlineData(PageIteratorLevel.Word, 3)]
+        [InlineData(PageIteratorLevel.Symbol, 0)]
+        [InlineData(PageIteratorLevel.Symbol, 3)]
+        public void GetImage(PageIteratorLevel level, int padding)
         {
             using (var img = LoadTestImage(ExampleImagePath)) {
                 using (var page = engine.Process(img)) {

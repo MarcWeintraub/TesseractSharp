@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -10,21 +10,19 @@ using Tesseract.Interop;
 
 namespace Tesseract.Tests
 {
-    [TestFixture]
     public class EngineTests : TesseractTestBase
     {
         private const string TestImagePath = "Ocr/phototest.tif";
-
-        [Test]
+        [Fact]
         public void CanGetVersion()
         {
             using (var engine = CreateEngine())
             {
-                Assert.That(engine.Version, Does.StartWith("5.0.0"));
+                Assert.StartsWith("5.5.0", engine.Version);
             }
         }
 
-        [Test]
+        [Fact]
         public void CanParseMultipageTif()
         {
             using (var engine = CreateEngine()) {
@@ -36,14 +34,14 @@ namespace Tesseract.Tests
                             var text = page.GetText().Trim();
 
                             string expectedText = String.Format("Page {0}", ++i);
-                            Assert.That(text, Is.EqualTo(expectedText));
+                            Assert.Equal(expectedText, text);
                         }
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void CanParseMultipageTifOneByOne()
         {
             using (var engine = CreateEngine())
@@ -59,37 +57,35 @@ namespace Tesseract.Tests
                         {
                             var text = page.GetText().Trim();
                             string expectedText = String.Format("Page {0}", ++i);
-                            Assert.That(text, Is.EqualTo(expectedText));
+                            Assert.Equal(expectedText, text);
                         }
                     }         
                 } while (offset != 0);
             }
         }
 
-        [Test]
-        [TestCase(PageSegMode.SingleBlock, "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.")]
-        [TestCase(PageSegMode.SingleColumn, "This is a lot of 12 point text to test the")]
-        [TestCase(PageSegMode.SingleLine, "This is a lot of 12 point text to test the")]
-        [TestCase(PageSegMode.SingleWord, "This")]
-        [TestCase(PageSegMode.SingleChar, "T")]
-        [TestCase(PageSegMode.SingleBlockVertText, "A line of text", Ignore = "#490")]
+        [Theory]
+        [InlineData(PageSegMode.SingleBlock, "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.")]
+        [InlineData(PageSegMode.SingleColumn, "This is a lot of 12 point text to test the")]
+        [InlineData(PageSegMode.SingleLine, "This is a lot of 12 point text to test the")]
+        [InlineData(PageSegMode.SingleWord, "This")]
+        [InlineData(PageSegMode.SingleChar, "T")]
         public void CanParseText_UsingMode(PageSegMode mode, String expectedText)
         {
-
             using (var engine = CreateEngine(mode:EngineMode.TesseractAndLstm)) {
                 var demoFilename = String.Format("./Ocr/PSM_{0}.png", mode);
                 using (var pix = LoadTestPix(demoFilename)) {
                     using (var page = engine.Process(pix, mode)) {
                         var text = page.GetText().Trim();
 
-                        Assert.That(text, Is.EqualTo(expectedText));
+                        Assert.Equal(expectedText, text);
 
                     }
                 }    
             }
         }
 
-        [Test]
+        [Fact]
         public void CanParseText()
         {
             using (var engine = CreateEngine()) {
@@ -100,13 +96,13 @@ namespace Tesseract.Tests
                         const string expectedText =
                             "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.\n\nThe quick brown dog jumped over the\nlazy fox. The quick brown dog jumped\nover the lazy fox. The quick brown dog\njumped over the lazy fox. The quick\nbrown dog jumped over the lazy fox.\n";
 
-                        Assert.That(text, Is.EqualTo(expectedText));
+                        Assert.Equal(expectedText, text);
                     }
                 }
             }
         }
 
-        [Test, Ignore("See #594")]
+        [Fact(Skip = "See #594")]
         public void CanParseUznFile()
         {
             using (var engine = CreateEngine()) {
@@ -118,14 +114,14 @@ namespace Tesseract.Tests
                         const string expectedText =
                             "This is another test\n";
 
-                        Assert.That(text, Is.EqualTo(expectedText));
+                        Assert.Equal(expectedText, text);
                     }
                 }
             }
         }
 
 #if NETFULL
-        [Test]
+        [Fact]
         public void CanProcessBitmap()
         {
             using (var engine = CreateEngine()) {
@@ -137,13 +133,13 @@ namespace Tesseract.Tests
                         const string expectedText =
                             "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.\n\nThe quick brown dog jumped over the\nlazy fox. The quick brown dog jumped\nover the lazy fox. The quick brown dog\njumped over the lazy fox. The quick\nbrown dog jumped over the lazy fox.\n";
 
-                        Assert.That(text, Is.EqualTo(expectedText));
+                        Assert.Equal(expectedText, text);
                     }
                 }
             }
         }
 #endif
-        [Test, Ignore("#489")]
+        [Fact(Skip = "#489")]
         public void CanProcessSpecifiedRegionInImage()
         {
             using (var engine = CreateEngine(mode:EngineMode.LstmOnly))
@@ -157,13 +153,13 @@ namespace Tesseract.Tests
                         const string expectedTextRegion1 =
                             "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.\n";
 
-                        Assert.That(region1Text, Is.EqualTo(expectedTextRegion1));
+                        Assert.Equal(expectedTextRegion1, region1Text);
                     }
                 }
             }
         }
 
-        [Test, Ignore("#489")]
+        [Fact(Skip = "#489")]
         public void CanProcessDifferentRegionsInSameImage()
         {
             using (var engine = CreateEngine()) {
@@ -174,7 +170,7 @@ namespace Tesseract.Tests
                         const string expectedTextRegion1 =
                             "This is a lot of 12 point text to test the\ncor code and see if it works on all types\nof file format.\n";
 
-                        Assert.That(region1Text, Is.EqualTo(expectedTextRegion1));
+                        Assert.Equal(expectedTextRegion1, region1Text);
 
                         page.RegionOfInterest = Rect.FromCoords(0, 188, img.Width, img.Height);
 
@@ -182,13 +178,13 @@ namespace Tesseract.Tests
                         const string expectedTextRegion2 =
                             "The quick brown dog jumped over the\nlazy fox. The quick brown dog jumped\nover the lazy fox. The quick brown dog\njumped over the lazy fox. The quick\nbrown dog jumped over the lazy fox.\n";
 
-                        Assert.That(region2Text, Is.EqualTo(expectedTextRegion2));
+                        Assert.Equal(expectedTextRegion2, region2Text);
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void CanGetSegmentedRegions()
         {
             int expectedCount = 8; // number of text lines in test image
@@ -206,13 +202,13 @@ namespace Tesseract.Tests
                             Console.WriteLine(String.Format("Box[{0}]: x={1}, y={2}, w={3}, h={4}", i, box.X, box.Y, box.Width, box.Height));
                         }
 
-                        Assert.AreEqual(boxes.Count, expectedCount);
+                        Assert.Equal(expectedCount, boxes.Count);
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void CanProcessEmptyPxUsingResultIterator()
         {
             string actualResult;
@@ -224,14 +220,14 @@ namespace Tesseract.Tests
                 }
             }
 
-            Assert.That(actualResult, Is.EqualTo(
-TestUtils.NormaliseNewLine(@"</word></line>
+            Assert.Equal(
+                TestUtils.NormaliseNewLine(@"</word></line>
 </para>
 </block>
-")));
+"), actualResult);
         }
 
-        [Test]
+        [Fact]
         public void CanProcessMultiplePixs()
         {
             using (var engine = CreateEngine()) {
@@ -243,14 +239,14 @@ TestUtils.NormaliseNewLine(@"</word></line>
                             const string expectedText =
                                 "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.\n\nThe quick brown dog jumped over the\nlazy fox. The quick brown dog jumped\nover the lazy fox. The quick brown dog\njumped over the lazy fox. The quick\nbrown dog jumped over the lazy fox.\n";
 
-                            Assert.That(text, Is.EqualTo(expectedText));
+                            Assert.Equal(expectedText, text);
                         }
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void CanProcessPixUsingResultIterator()
         {
             const string ResultPath = @"EngineTests/CanProcessPixUsingResultIterator.txt";
@@ -270,7 +266,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
 
 #if NETFULL
         // Test for [Issue #166](https://github.com/charlesw/tesseract/issues/166)
-        [Test]
+        [Fact]
         public void CanProcessScaledBitmap()
         {
             using (var engine = CreateEngine()) {
@@ -283,7 +279,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
                             const string expectedText =
                                 "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.\n\nThe quick brown dog jumped over the\nlazy fox. The quick brown dog jumped\nover the lazy fox. The quick brown dog\njumped over the lazy fox. The quick\nbrown dog jumped over the lazy fox.";
 
-                            Assert.That(text, Is.EqualTo(expectedText));
+                            Assert.Equal(expectedText, text);
                         }
                     }
                 }
@@ -291,9 +287,10 @@ TestUtils.NormaliseNewLine(@"</word></line>
         }
 #endif
 
-        [Test]
-        public void CanGenerateHOCROutput(
-            [Values(true, false)] Boolean useXHtml)
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void CanGenerateHOCROutput(Boolean useXHtml)
         {
             var resultFilename = String.Format("EngineTests/CanGenerateHOCROutput_{0}.txt", useXHtml);
 
@@ -309,7 +306,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void CanGenerateAltoOutput()
         {
             var resultFilename = String.Format("EngineTests/CanGenerateAltoOutput.txt");
@@ -329,7 +326,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void CanGenerateTsvOutput()
         {
             var resultFilename = String.Format("EngineTests/CanGenerateTsvOutput.txt");
@@ -349,7 +346,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void CanGenerateBoxOutput()
         {
             var resultFilename = String.Format("EngineTests/CanGenerateBoxOutput.txt");
@@ -368,7 +365,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void CanGenerateLSTMBoxOutput()
         {
             var resultFilename = String.Format("EngineTests/CanGenerateLSTMBoxOutput.txt");
@@ -388,7 +385,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void CanGenerateWordStrBoxOutput()
         {
             var resultFilename = "EngineTests/CanGenerateWordStrBoxOutput.txt";
@@ -408,7 +405,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void CanGenerateUNLVOutput()
         {
             var resultFilename = "EngineTests/CanGenerateUNLVOutput.txt";
@@ -428,7 +425,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void CanProcessPixUsingResultIteratorAndChoiceIterator()
         {
             const string resultFilename = @"EngineTests/CanProcessPixUsingResultIteratorAndChoiceIterator.txt";
@@ -448,14 +445,14 @@ TestUtils.NormaliseNewLine(@"</word></line>
             CheckResult(resultFilename);
         }
 
-        [Test]
+        [Fact]
         public void Initialise_CanLoadConfigFile()
         {
             using (var engine = new TesseractEngine(DataPath, "eng", EngineMode.Default, "bazzar")) {
                 // verify that the config file was loaded
                 string user_patterns_suffix;
                 if (engine.TryGetStringVariable("user_words_suffix", out user_patterns_suffix)) {
-                    Assert.That(user_patterns_suffix, Is.EqualTo("user-words"));
+                    Assert.Equal("user-words", user_patterns_suffix);
                 } else {
                     Assert.Fail("Failed to retrieve value for 'user_words_suffix'.");
                 }
@@ -466,13 +463,13 @@ TestUtils.NormaliseNewLine(@"</word></line>
 
                         const string expectedText =
                             "This is a lot of 12 point text to test the\nocr code and see if it works on all types\nof file format.\n\nThe quick brown dog jumped over the\nlazy fox. The quick brown dog jumped\nover the lazy fox. The quick brown dog\njumped over the lazy fox. The quick\nbrown dog jumped over the lazy fox.\n";
-                        Assert.That(text, Is.EqualTo(expectedText));
+                        Assert.Equal(expectedText, text);
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void Initialise_CanPassInitVariables()
         {
             var initVars = new Dictionary<string, object>() {
@@ -483,32 +480,34 @@ TestUtils.NormaliseNewLine(@"</word></line>
                 if (!engine.TryGetBoolVariable("load_system_dawg", out loadSystemDawg)) {
                     Assert.Fail("Failed to get 'load_system_dawg'.");
                 }
-                Assert.That(loadSystemDawg, Is.False);
+                Assert.False(loadSystemDawg);
             }
         }
 
-        [Test, Ignore("Missing russian language data")]
+        [Fact(Skip = "Missing russian language data")]
         public void Initialise_Rus_ShouldStartEngine()
         {
             using (var engine = new TesseractEngine(DataPath, "rus", EngineMode.Default)) {
             }
         }
 
-        [Test]
-        public void Initialise_ShouldStartEngine(
-            [ValueSource("DataPaths")] string datapath)
+        [Theory]
+        [InlineData("./tessdata")]
+        [InlineData("./tessdata/")]
+        [InlineData(@".\tessdata\")]
+        public void Initialise_ShouldStartEngine(string datapath)
         {
-            using (var engine = new TesseractEngine(datapath, "eng", EngineMode.Default)) {
+            using (var engine = new TesseractEngine(AbsolutePath(datapath), "eng", EngineMode.Default)) {
             }
         }
 
-        [Test]
+        [Fact]
         public void Initialise_ShouldThrowErrorIfDatapathNotCorrect()
         {
-            Assert.That(() => {
+            Assert.Throws<TesseractException>(() => {
                 using (var engine = new TesseractEngine(AbsolutePath(@"./IDontExist"), "eng", EngineMode.Default)) {
                 }
-            }, Throws.InstanceOf(typeof(TesseractException)));
+            });
         }
 
         private static IEnumerable<string> DataPaths()
@@ -522,20 +521,20 @@ TestUtils.NormaliseNewLine(@"</word></line>
         
         #region Variable set\get
 
-        [Test]
-        [TestCase(false)]
-        [TestCase(true)]
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
         public void CanSetBooleanVariable(bool variableValue)
         {
             const string VariableName = "classify_enable_learning";
             using (var engine = CreateEngine()) {
                 var variableWasSet = engine.SetVariable(VariableName, variableValue);
-                Assert.That(variableWasSet, Is.True, "Failed to set variable '{0}'.", VariableName);
+                Assert.True(variableWasSet, string.Format("Failed to set variable '{0}'.", VariableName));
                 bool result;
                 if (engine.TryGetBoolVariable(VariableName, out result)) {
-                    Assert.That(result, Is.EqualTo(variableValue));
+                    Assert.Equal(variableValue, result);
                 } else {
-                    Assert.Fail("Failed to retrieve value for '{0}'.", VariableName);
+                    Assert.Fail(string.Format("Failed to retrieve value for '{0}'.", VariableName));
                 }
             }
         }
@@ -543,7 +542,7 @@ TestUtils.NormaliseNewLine(@"</word></line>
         /// <summary>
         /// As per Bug #52 setting 'classify_bln_numeric_mode' variable to '1' causes the engine to fail on processing.
         /// </summary>
-        [Test]
+        [Fact]
         public void CanSetClassifyBlnNumericModeVariable()
         {
             using (var engine = CreateEngine()) {
@@ -555,76 +554,76 @@ TestUtils.NormaliseNewLine(@"</word></line>
 
                         const string expectedText = "1234567890\n";
 
-                        Assert.That(text, Is.EqualTo(expectedText));
+                        Assert.Equal(expectedText, text);
                     }
                 }
             }
         }
 
-        [Test]
-        [TestCase("edges_boxarea", 0.875)]
-        [TestCase("edges_boxarea", 0.9)]
-        [TestCase("edges_boxarea", -0.9)]
+        [Theory]
+        [InlineData("edges_boxarea", 0.875)]
+        [InlineData("edges_boxarea", 0.9)]
+        [InlineData("edges_boxarea", -0.9)]
         public void CanSetDoubleVariable(string variableName, double variableValue)
         {
             using (var engine = CreateEngine()) {
                 var variableWasSet = engine.SetVariable(variableName, variableValue);
-                Assert.That(variableWasSet, Is.True, "Failed to set variable '{0}'.", variableName);
+                Assert.True(variableWasSet, string.Format("Failed to set variable '{0}'.", variableName));
                 double result;
                 if (engine.TryGetDoubleVariable(variableName, out result)) {
-                    Assert.That(result, Is.EqualTo(variableValue));
+                    Assert.Equal(variableValue, result);
                 } else {
-                    Assert.Fail("Failed to retrieve value for '{0}'.", variableName);
+                    Assert.Fail($"Failed to retrieve value for '{variableName}'.");
                 }
             }
         }
 
-        [Test]
-        [TestCase("edges_children_count_limit", 45)]
-        [TestCase("edges_children_count_limit", 20)]
-        [TestCase("textord_testregion_left", 20)]
-        [TestCase("textord_testregion_left", -20)]
+        [Theory]
+        [InlineData("edges_children_count_limit", 45)]
+        [InlineData("edges_children_count_limit", 20)]
+        [InlineData("textord_testregion_left", 20)]
+        [InlineData("textord_testregion_left", -20)]
         public void CanSetIntegerVariable(string variableName, int variableValue)
         {
             using (var engine = CreateEngine()) {
                 var variableWasSet = engine.SetVariable(variableName, variableValue);
-                Assert.That(variableWasSet, Is.True, "Failed to set variable '{0}'.", variableName);
+                Assert.True(variableWasSet, $"Failed to set variable '{variableName}'.");
                 int result;
                 if (engine.TryGetIntVariable(variableName, out result)) {
-                    Assert.That(result, Is.EqualTo(variableValue));
+                    Assert.Equal(variableValue, result);
                 } else {
-                    Assert.Fail("Failed to retrieve value for '{0}'.", variableName);
+                    Assert.Fail($"Failed to retrieve value for '{variableName}'.");
                 }
             }
         }
 
-        [Test]
-        [TestCase("tessedit_char_whitelist", "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")]
-        [TestCase("tessedit_char_whitelist", "")]
-        [TestCase("tessedit_char_whitelist", "Test")]
-        [TestCase("tessedit_char_whitelist", "chinese 漢字")] // Issue 68
+        [Theory]
+        [InlineData("tessedit_char_whitelist", "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")]
+        [InlineData("tessedit_char_whitelist", "")]
+        [InlineData("tessedit_char_whitelist", "Test")]
+        [InlineData("tessedit_char_whitelist", "chinese 漢字")] // Issue 68
         public void CanSetStringVariable(string variableName, string variableValue)
         {
             using (var engine = CreateEngine()) {
                 var variableWasSet = engine.SetVariable(variableName, variableValue);
-                Assert.That(variableWasSet, Is.True, "Failed to set variable '{0}'.", variableName);
+                Assert.True(variableWasSet, $"Failed to set variable '{variableName}'.");
                 string result;
                 if (engine.TryGetStringVariable(variableName, out result)) {
-                    Assert.That(result, Is.EqualTo(variableValue));
+                    Assert.Equal(variableValue, result);
                 } else {
-                    Assert.Fail("Failed to retrieve value for '{0}'.", variableName);
+                    Assert.Fail($"Failed to retrieve value for '{variableName}'.");
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void CanGetStringVariableThatDoesNotExist()
         {
             using (var engine = CreateEngine()) {
                 String result;
                 Boolean success = engine.TryGetStringVariable("illegal-variable", out result);
-                Assert.That(success, Is.False);
-                Assert.That(result, Is.Null);
+                Assert.False(success);
+                Assert.Null(result);
             }
         }
 
@@ -632,13 +631,13 @@ TestUtils.NormaliseNewLine(@"</word></line>
 
         #region Variable print
 
-        [Test]
+        [Fact]
         public void CanPrintVariables()
         {
             const string ResultFilename = @"EngineTests/CanPrintVariables.txt";
             using (var engine = CreateEngine()) {
                 var actualResultsFilename = TestResultRunFile(ResultFilename);
-                Assert.That(engine.TryPrintVariablesToFile(actualResultsFilename), Is.True);
+                Assert.True(engine.TryPrintVariablesToFile(actualResultsFilename));
 
                 // Load the expected results and verify that they match
                 CheckResult(ResultFilename);

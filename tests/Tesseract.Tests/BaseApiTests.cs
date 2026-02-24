@@ -1,17 +1,16 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 using System.Diagnostics;
 
 namespace Tesseract.Tests
 {
-    [TestFixture]
     public class BaseApiTests
     {
-        [Test]
+        [Fact]
         public void CanGetVersion()
         {
             var version = Interop.TessApi.BaseApiGetVersion();
-            Assert.That(version, Does.StartWith("5.0.0"));
+            Assert.StartsWith("5.5.0", version);
         }
     }
 }

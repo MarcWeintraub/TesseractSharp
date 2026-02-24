@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,19 +7,18 @@ using System.Threading.Tasks;
 
 namespace Tesseract.Tests.Leptonica.PixTests
 {
-    [TestFixture]
     public class PixATests : TesseractTestBase
     {
-        [Test]
+        [Fact]
         public void CanCreatePixArray()
         {
             using (var pixA = PixArray.Create(0))
             {
-                Assert.That(pixA.Count, Is.EqualTo(0));
+                Assert.Equal(0, pixA.Count);
             }
         }
 
-        [Test]
+        [Fact]
         public void CanAddPixToPixArray()
         {
             var sourcePixPath = TestFilePath(@"Ocr/phototest.tif");
@@ -28,16 +27,16 @@ namespace Tesseract.Tests.Leptonica.PixTests
                 using (var sourcePix = Pix.LoadFromFile(sourcePixPath))
                 {
                     pixA.Add(sourcePix);
-                    Assert.That(pixA.Count, Is.EqualTo(1));
+                    Assert.Equal(1, pixA.Count);
                     using (var targetPix = pixA.GetPix(0))
                     {
-                        Assert.That(targetPix, Is.EqualTo(sourcePix));
+                        Assert.Equal(sourcePix, targetPix);
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void CanRemovePixFromArray()
         {
             var sourcePixPath = TestFilePath(@"Ocr/phototest.tif");
@@ -49,11 +48,11 @@ namespace Tesseract.Tests.Leptonica.PixTests
                 }
 
                 pixA.Remove(0);
-                Assert.That(pixA.Count, Is.EqualTo(0));
+                Assert.Equal(0, pixA.Count);
             }
         }
 
-        [Test]
+        [Fact]
         public void CanClearPixArray()
         {
             var sourcePixPath = TestFilePath(@"Ocr/phototest.tif");
@@ -66,7 +65,7 @@ namespace Tesseract.Tests.Leptonica.PixTests
 
                 pixA.Clear();
 
-                Assert.That(pixA.Count, Is.EqualTo(0));
+                Assert.Equal(0, pixA.Count);
             }
         }
     }

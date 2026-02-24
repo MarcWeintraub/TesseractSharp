@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,20 +7,17 @@ using System.Threading.Tasks;
 
 namespace Tesseract.Tests.ResultIteratorTests
 {
-    [TestFixture]
-    public class OfAnEmptyPixTests : TesseractTestBase
+    public class OfAnEmptyPixTests : TesseractTestBase, IDisposable
     {
         private TesseractEngine Engine { get; set; }
         private Pix EmptyPix { get; set; }
 
-        [SetUp]
-        public void Init()
+        public OfAnEmptyPixTests()
         {
             Engine = CreateEngine();
             EmptyPix = LoadTestPix("Ocr/blank.tif");
         }
 
-        [TearDown]
         public void Dispose()
         {
             if (EmptyPix != null) {
@@ -37,11 +34,16 @@ namespace Tesseract.Tests.ResultIteratorTests
         #region Tests
 
         [Theory]
+        [InlineData(PageIteratorLevel.Block)]
+        [InlineData(PageIteratorLevel.Para)]
+        [InlineData(PageIteratorLevel.TextLine)]
+        [InlineData(PageIteratorLevel.Word)]
+        [InlineData(PageIteratorLevel.Symbol)]
         public void GetTextReturnNullForEachLevel(PageIteratorLevel level)
         {
             using (var page = Engine.Process(EmptyPix)) {
                 using (var iter = page.GetIterator()) {
-                    Assert.That(iter.GetText(level), Is.Null);
+                    Assert.Null(iter.GetText(level));
                 }
             }
         }

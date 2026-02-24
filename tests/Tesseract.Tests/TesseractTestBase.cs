@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -29,7 +29,7 @@ namespace Tesseract.Tests
 
         protected static string AbsolutePath(string relativePath)
         {
-            return Path.Combine(TestContext.CurrentContext.WorkDirectory, relativePath);
+            return Path.Combine(AppContext.BaseDirectory, relativePath);
         }
 
         #region File Helpers

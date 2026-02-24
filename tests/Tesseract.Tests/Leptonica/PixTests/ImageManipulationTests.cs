@@ -1,5 +1,5 @@
 ﻿using System.IO;
-using NUnit.Framework;
+using Xunit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,12 +9,11 @@ using System.Runtime.InteropServices;
 
 namespace Tesseract.Tests.Leptonica.PixTests
 {
-    [TestFixture]
     public class ImageManipulationTests : TesseractTestBase
     {
         const string ResultsDirectory = @"Results/ImageManipulation/";
 
-        [Test]
+        [Fact]
         public void DescewTest()
         {
             var sourcePixPath = TestFilePath(@"Scew/scewed-phototest.png");
@@ -23,15 +22,15 @@ namespace Tesseract.Tests.Leptonica.PixTests
                 Scew scew;
                 using (var descewedImage = sourcePix.Deskew(new ScewSweep(range: 45), Pix.DefaultBinarySearchReduction, Pix.DefaultBinaryThreshold, out scew))
                 {
-                    Assert.That(scew.Angle, Is.EqualTo(-9.953125F).Within(0.00001));
-                    Assert.That(scew.Confidence, Is.EqualTo(3.782913F).Within(0.00001));
+                    Assert.InRange(scew.Angle, -9.953125F - 0.00001f, -9.953125F + 0.00001f);
+                    Assert.InRange(scew.Confidence, 3.782913F - 0.00001f, 3.782913F + 0.00001f);
 
                     SaveResult(descewedImage, "descewedImage.png");
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void OtsuBinarizationTest()
         {
             var sourcePixFilename = TestFilePath(@"Binarization/neo-8bit.png");
@@ -39,14 +38,14 @@ namespace Tesseract.Tests.Leptonica.PixTests
             {
                 using (var binarizedImage = sourcePix.BinarizeOtsuAdaptiveThreshold(200, 200, 10, 10, 0.1F))
                 {
-                    Assert.That(binarizedImage, Is.Not.Null);
-                    Assert.That(binarizedImage.Handle, Is.Not.EqualTo(IntPtr.Zero));
+                    Assert.NotNull(binarizedImage);
+                    Assert.NotEqual(IntPtr.Zero, binarizedImage.Handle.Handle);
                     SaveResult(binarizedImage, "binarizedOtsuImage.png");
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void SauvolaBinarizationTest()
         {
             string sourcePixFilename = TestFilePath(@"Binarization/neo-8bit-grayscale.png");
@@ -56,15 +55,15 @@ namespace Tesseract.Tests.Leptonica.PixTests
                 {
                     using (var binarizedImage = grayscalePix.BinarizeSauvola(10, 0.35f, false))
                     {
-                        Assert.That(binarizedImage, Is.Not.Null);
-                        Assert.That(binarizedImage.Handle, Is.Not.EqualTo(IntPtr.Zero));
+                        Assert.NotNull(binarizedImage);
+                        Assert.NotEqual(IntPtr.Zero, binarizedImage.Handle.Handle);
                         SaveResult(binarizedImage, "binarizedSauvolaImage.png");
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void SauvolaTiledBinarizationTest()
         {
             string sourcePixFilename = TestFilePath(@"Binarization/neo-8bit-grayscale.png");
@@ -74,32 +73,32 @@ namespace Tesseract.Tests.Leptonica.PixTests
                 {
                     using (var binarizedImage = grayscalePix.BinarizeSauvolaTiled(10, 0.35f, 2, 2))
                     {
-                        Assert.That(binarizedImage, Is.Not.Null);
-                        Assert.That(binarizedImage.Handle, Is.Not.EqualTo(IntPtr.Zero));
+                        Assert.NotNull(binarizedImage);
+                        Assert.NotEqual(IntPtr.Zero, binarizedImage.Handle.Handle);
                         SaveResult(binarizedImage, "binarizedSauvolaTiledImage.png");
                     }
                 }
             }
         }
 
-        [Test]
+        [Fact]
         public void ConvertRGBToGrayTest()
         {
             var sourcePixFilename = TestFilePath(@"Conversion/photo_rgb_32bpp.tif");
             using (var sourcePix = Pix.LoadFromFile(sourcePixFilename))
             using (var grayscaleImage = sourcePix.ConvertRGBToGray())
             {
-                Assert.That(grayscaleImage.Depth, Is.EqualTo(8));
+                Assert.Equal(8, grayscaleImage.Depth);
                 SaveResult(grayscaleImage, "grayscaleImage.jpg");
             }
         }
 
-        [Test]
-        [TestCase(45)]
-        [TestCase(80)]
-        [TestCase(90)]
-        [TestCase(180)]
-        [TestCase(270)]
+        [Theory]
+        [InlineData(45)]
+        [InlineData(80)]
+        [InlineData(90)]
+        [InlineData(180)]
+        [InlineData(270)]
         public void Rotate_ShouldBeAbleToRotateImageByXDegrees(float angle)
         {
             const string FileNameFormat = "rotation_{0}degrees.jpg";
@@ -117,7 +116,7 @@ namespace Tesseract.Tests.Leptonica.PixTests
             }
         }
 
-        [Test]
+        [Fact]
         public void RemoveLinesTest()
         {
             var sourcePixFilename = TestFilePath(@"processing/table.png");
@@ -144,7 +143,7 @@ namespace Tesseract.Tests.Leptonica.PixTests
             }
         }
 
-        [Test]
+        [Fact]
         public void DespeckleTest()
         {
             var sourcePixFilename = TestFilePath(@"processing/w91frag.jpg");
@@ -159,9 +158,18 @@ namespace Tesseract.Tests.Leptonica.PixTests
             }
         }
 
-        [Test]
-        public void Scale_RGB_ShouldBeScaledBySpecifiedFactor(
-            [Values(0.25f, 0.5f, 0.75f, 1, 1.25f, 1.5f, 1.75f, 2, 4, 8)]  float scale)
+        [Theory]
+        [InlineData(0.25f)]
+        [InlineData(0.5f)]
+        [InlineData(0.75f)]
+        [InlineData(1f)]
+        [InlineData(1.25f)]
+        [InlineData(1.5f)]
+        [InlineData(1.75f)]
+        [InlineData(2f)]
+        [InlineData(4f)]
+        [InlineData(8f)]
+        public void Scale_RGB_ShouldBeScaledBySpecifiedFactor(float scale)
         {
             const string FileNameFormat = "scale_{0}.jpg";
 
@@ -170,8 +178,8 @@ namespace Tesseract.Tests.Leptonica.PixTests
             {
                 using (var result = sourcePix.Scale(scale, scale))
                 {
-                    Assert.That(result.Width, Is.EqualTo((int)Math.Round(sourcePix.Width * scale)));
-                    Assert.That(result.Height, Is.EqualTo((int)Math.Round(sourcePix.Height * scale)));
+                    Assert.Equal((int)Math.Round(sourcePix.Width * scale), result.Width);
+                    Assert.Equal((int)Math.Round(sourcePix.Height * scale), result.Height);
 
                     // TODO: Visualy confirm successful rotation and then setup an assertion to compare that result is the same.
                     var filename = String.Format(FileNameFormat, scale);

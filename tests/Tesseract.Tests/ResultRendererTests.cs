@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,20 +8,17 @@ using System.Threading.Tasks;
 
 namespace Tesseract.Tests
 {
-    [TestFixture]
-    public class ResultRendererTests : TesseractTestBase
+    public class ResultRendererTests : TesseractTestBase, IDisposable
     {
         #region Test setup and teardown
 
         private TesseractEngine _engine;
 
-        [SetUp]
-        public void Inititialse()
+        public ResultRendererTests()
         {
             _engine = CreateEngine();
         }
 
-        [TearDown]
         public void Dispose()
         {
             if (_engine != null) {
@@ -32,7 +29,7 @@ namespace Tesseract.Tests
 
         #endregion Test setup and teardown
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoTextFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/Text/phototest");
@@ -42,10 +39,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "txt");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a Text file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a Text file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoPdfFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/PDF/phototest");
@@ -61,10 +58,10 @@ namespace Tesseract.Tests
                 ProcessImageFile(renderer, examplePixPath);
             }
             
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoPdfFile1()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/PDF/phototest");
@@ -75,10 +72,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "pdf");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderMultiplePageDocumentToPdfFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/PDF/multi-page");
@@ -94,10 +91,10 @@ namespace Tesseract.Tests
                 ProcessImageFile(renderer, examplePixPath);
             }
             
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderMultiplePageDocumentToPdfFile1()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/PDF/multi-page");
@@ -108,10 +105,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "pdf");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoHOcrFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/HOCR/phototest");
@@ -121,10 +118,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "hocr");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a HOCR file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a HOCR file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoUnlvFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/UNLV/phototest");
@@ -134,10 +131,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "unlv");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a Unlv file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a Unlv file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoAltoFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/Alto/phototest");
@@ -148,11 +145,11 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "xml");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected an xml file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected an xml file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoTsvFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/Tsv/phototest");
@@ -163,10 +160,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "tsv");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a Tsv file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a Tsv file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoLSTMBoxFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/LSTMBox/phototest");
@@ -177,10 +174,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "box");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a box file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a box file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoWordStrBoxFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/WordStrBox/phototest");
@@ -191,10 +188,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "box");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a box file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a box file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoBoxFile()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/Box/phototest");
@@ -204,10 +201,10 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "box");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a Box file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a Box file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderResultsIntoMultipleOutputFormats()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/PDF/phototest");
@@ -219,14 +216,14 @@ namespace Tesseract.Tests
             }
 
             var expectedOutputFilename = Path.ChangeExtension(resultPath, "pdf");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a PDF file \"{expectedOutputFilename}\" to have been created; but none was found.");
             expectedOutputFilename = Path.ChangeExtension(resultPath, "hocr");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a HOCR file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a HOCR file \"{expectedOutputFilename}\" to have been created; but none was found.");
             expectedOutputFilename = Path.ChangeExtension(resultPath, "txt");
-            Assert.That(File.Exists(expectedOutputFilename), $"Expected a TEXT file \"{expectedOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedOutputFilename), $"Expected a TEXT file \"{expectedOutputFilename}\" to have been created; but none was found.");
         }
 
-        [Test]
+        [Fact]
         public void CanRenderMultiplePageDocumentIntoMultipleResultRenderers()
         {
             var resultPath = TestResultRunFile(@"ResultRenderers/Aggregate/multi-page");
@@ -236,10 +233,10 @@ namespace Tesseract.Tests
             }
 
             var expectedPdfOutputFilename = Path.ChangeExtension(resultPath, "pdf");
-            Assert.That(File.Exists(expectedPdfOutputFilename), $"Expected a PDF file \"{expectedPdfOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedPdfOutputFilename), $"Expected a PDF file \"{expectedPdfOutputFilename}\" to have been created; but none was found.");
 
             var expectedTxtOutputFilename = Path.ChangeExtension(resultPath, "txt");
-            Assert.That(File.Exists(expectedTxtOutputFilename), $"Expected a Text file \"{expectedTxtOutputFilename}\" to have been created; but none was found.");
+            Assert.True(File.Exists(expectedTxtOutputFilename), $"Expected a Text file \"{expectedTxtOutputFilename}\" to have been created; but none was found.");
         }
 
         private void ProcessMultipageTiff(IResultRenderer renderer, string filename)
@@ -248,19 +245,19 @@ namespace Tesseract.Tests
             using (var pixA = PixArray.LoadMultiPageTiffFromFile(filename)) {
                 int expectedPageNumber = -1;
                 using (renderer.BeginDocument(imageName)) {
-                    Assert.AreEqual(renderer.PageNumber, expectedPageNumber);
+                    Assert.Equal(expectedPageNumber, renderer.PageNumber);
                     foreach (var pix in pixA) {
                         using (var page = _engine.Process(pix, imageName)) {
                             var addedPage = renderer.AddPage(page);
                             expectedPageNumber++;
 
-                            Assert.That(addedPage, Is.True);
-                            Assert.That(renderer.PageNumber, Is.EqualTo(expectedPageNumber));
+                            Assert.True(addedPage);
+                            Assert.Equal(expectedPageNumber, renderer.PageNumber);
                         }
                     }
                 }
 
-                Assert.That(renderer.PageNumber, Is.EqualTo(expectedPageNumber));
+                Assert.Equal(expectedPageNumber, renderer.PageNumber);
             }
         }
 
@@ -269,16 +266,16 @@ namespace Tesseract.Tests
             var imageName = Path.GetFileNameWithoutExtension(filename);
             using (var pix = Pix.LoadFromFile(filename)) {
                 using (renderer.BeginDocument(imageName)) {
-                    Assert.AreEqual(renderer.PageNumber, -1);
+                    Assert.Equal(-1, renderer.PageNumber);
                     using (var page = _engine.Process(pix, imageName)) {
                         var addedPage = renderer.AddPage(page);
 
-                        Assert.That(addedPage, Is.True);
-                        Assert.That(renderer.PageNumber, Is.EqualTo(0));
+                        Assert.True(addedPage);
+                        Assert.Equal(0, renderer.PageNumber);
                     }
                 }
 
-                Assert.AreEqual(renderer.PageNumber, 0);
+                Assert.Equal(0, renderer.PageNumber);
             }
         }
 
@@ -290,7 +287,7 @@ namespace Tesseract.Tests
                 int expectedPageNumber = -1;
                 using (renderer.BeginDocument(imageName))
                 {
-                    Assert.AreEqual(renderer.PageNumber, expectedPageNumber);
+                    Assert.Equal(expectedPageNumber, renderer.PageNumber);
                     foreach (var pix in pixA)
                     {
                         using (var page = _engine.Process(pix, imageName))
@@ -298,13 +295,13 @@ namespace Tesseract.Tests
                             var addedPage = renderer.AddPage(page);
                             expectedPageNumber++;
 
-                            Assert.That(addedPage, Is.True);
-                            Assert.That(renderer.PageNumber, Is.EqualTo(expectedPageNumber));
+                            Assert.True(addedPage);
+                            Assert.Equal(expectedPageNumber, renderer.PageNumber);
                         }
                     }
                 }
 
-                Assert.That(renderer.PageNumber, Is.EqualTo(expectedPageNumber));
+                Assert.Equal(expectedPageNumber, renderer.PageNumber);
             }
         }
 

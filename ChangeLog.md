@@ -1,8 +1,8 @@
 ﻿### 5.3.0 
-* Updated to Tesseract 5.5.2
-* Updated Nugets
-* Added support for .net 8.0
-* Changed folder structure, moved test projects to .\tests folder
+* Update to Tesseract 5.5.1 (added from NuGet now)
+* Update Nugets
+* Convert tests from nUnit to xUnit
+* Change folder structure, moved test projects to .\tests folder
 
 
 ***

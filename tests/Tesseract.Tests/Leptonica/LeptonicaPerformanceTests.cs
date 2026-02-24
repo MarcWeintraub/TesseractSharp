@@ -5,15 +5,14 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace Tesseract.Tests.Leptonica
 {
-	[TestFixture, Ignore("Performance tests are disabled by default, theres probably a better way of doing this but for now it's ok")]
-	public class LeptonicaPerformanceTests
+    public class LeptonicaPerformanceTests
 	{
-        [Test]
-		public void ConvertToBitmap()
+        [Fact(Skip = "Performance tests are disabled by default")]
+        public void ConvertToBitmap()
 		{
 			const double BaseRunTime = 793.382;
 			const int Runs = 1000;
@@ -39,7 +38,7 @@ namespace Tesseract.Tests.Leptonica
             	Console.WriteLine("Elapsed Time: {0}ms", watch.ElapsedMilliseconds);
             	Console.WriteLine("Average Time: {0}ms", (double)watch.ElapsedMilliseconds/Runs);
             	
-            	Assert.That(delta, Is.EqualTo(1.0).Within(0.25));
+             Assert.InRange(delta, 1.0 - 0.25, 1.0 + 0.25);
             }
 		}
 	}
