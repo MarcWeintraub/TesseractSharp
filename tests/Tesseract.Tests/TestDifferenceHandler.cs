@@ -27,7 +27,7 @@ namespace Tesseract.Tests
                 var expectedResult = TestUtils.NormaliseNewLine(File.ReadAllText(expectedResultFilename));
                 if (expectedResult != actualResult)
                 {
-                    throw new Xunit.Sdk.XunitException(string.Format("Expected results to be \"{0}\" but was \"{1}\".", expectedResultFilename, actualResultFilename));
+                    throw new Xunit.Sdk.XunitException($"Expected results to be \"{expectedResultFilename}\" but was \"{actualResultFilename}\".");
                 }
             }
             else

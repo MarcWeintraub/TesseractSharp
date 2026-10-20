@@ -634,14 +634,23 @@ namespace Tesseract.Tests
         [Fact]
         public void CanPrintVariables()
         {
+            // Arrange
             const string ResultFilename = @"EngineTests/CanPrintVariables.txt";
-            using (var engine = CreateEngine()) {
-                var actualResultsFilename = TestResultRunFile(ResultFilename);
-                Assert.True(engine.TryPrintVariablesToFile(actualResultsFilename));
 
-                // Load the expected results and verify that they match
-                CheckResult(ResultFilename);
+            var actualResultsFilename = TestResultRunFile(ResultFilename);
+            bool result;
+
+            // Act
+            using (var engine = CreateEngine())
+            {
+                result = engine.TryPrintVariablesToFile(actualResultsFilename);
             }
+
+            // Assert
+            Assert.True(result);
+
+            // Load the expected results and verify that they match
+            CheckResult(ResultFilename);
         }
 
         #endregion

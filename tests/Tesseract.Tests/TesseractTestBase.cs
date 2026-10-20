@@ -51,9 +51,7 @@ namespace Tesseract.Tests
 
         protected static string TestResultRunDirectory(string path)
         {
-            var runPath = AbsolutePath(
-                String.Format("Runs/{0:yyyyMMddTHHmmss}", TestRun.Current.StartedAt)
-            );
+            var runPath = AbsolutePath($"Runs/{TestRun.Current.StartedAt:yyyyMMddTHHmmss}");
             var testResultRunDirectory = Path.Combine(runPath, path);        
             Directory.CreateDirectory(testResultRunDirectory);
 

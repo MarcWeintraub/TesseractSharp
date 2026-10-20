@@ -3,7 +3,8 @@
 * Update Nugets
 * Convert tests from nUnit to xUnit
 * Change folder structure, moved test projects to .\tests folder
-
+* Removed DotNet Framework 4.7 support
+* Added DotNet 8 and 10 support
 
 ***
 *Forked_from_charliew/tesseract*
